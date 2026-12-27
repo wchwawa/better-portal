@@ -922,7 +922,9 @@ class Wizard:
         self.event = {'phase': 'checking', 'seconds': CONNECT_SECONDS}
         self.phase_started = time.monotonic()
         self.notice = ''
-        self.screen.nodelay(True)
+        # PDCurses keeps an earlier timeout() even after nodelay(True), so getch()
+        # would stall the relay for ~125 ms per packet on Windows.
+        self.screen.timeout(0)
         self.curses.flushinp()
         probe = None
         started = False
